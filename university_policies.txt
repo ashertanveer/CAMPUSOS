@@ -1,0 +1,20 @@
+# CAMPUSOS demo policy knowledge base
+# These are sample policies for the MVP, not official COMSATS regulations.
+
+[Attendance]
+Students should maintain at least 75% attendance in each course to be eligible to sit the final examination. A student below the threshold should contact the course instructor and department office promptly. Attendance exceptions require documented approval from the department.
+
+[Exam Retakes]
+A student who misses an examination because of a documented medical or other serious emergency should submit a written request and supporting evidence to the department within three working days of the missed examination. The department reviews the case; a retake is not automatic and requires approval.
+
+[Fee Deadlines]
+Semester dues must be paid by the deadline stated on the student's fee challan or official university notice. Late payment may result in a late fee or a temporary hold on academic services. Students who see an outstanding balance should contact the Accounts Office and retain their payment receipt. Do not rely on this demo policy for a current deadline; check the latest official notice.
+
+[Lab Booking]
+Laboratory bookings require a valid course or project purpose and are subject to lab availability and faculty or lab-in-charge approval. A lab slot may be booked by only one group at a time. Students must follow the lab safety rules, arrive on time, and leave the space ready for the next group. Booking changes should be reported to the lab in-charge.
+
+[Room Booking]
+Classroom and auditorium bookings must include the requested date, time slot, organizer, and purpose. The same room cannot be assigned to two bookings for the same date and time slot. Events may require approval from the relevant department or campus office.
+
+[Document Requests]
+Certificate and transcript requests must include the student's correct registration details and a stated purpose. Requests are reviewed by the relevant university office. An AI-generated eligibility score or recommendation is advisory only and does not constitute approval or an official university decision.
