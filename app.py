@@ -26,6 +26,19 @@ NAVY = "#0F233A"
 BLUE = "#2563EB"
 TEAL = "#0F766E"
 
+DEPARTMENTS = [
+    "Computer Science",
+    "Mathematics",
+    "Software Engineering",
+    "Computer Engineering",
+    "Electrical Engineering",
+    "Management Sciences",
+    "Physics",
+    "Chemistry",
+    "Economics",
+    "Biosciences",
+]
+
 st.markdown(
     f"""
     <style>
@@ -56,40 +69,41 @@ st.markdown(
         color: #0F172A;
     }}
 
-    /* 2. Dark sidebar -> crisp light ink; light inputs inside sidebar -> dark ink */
+    /* 2. Light professional sidebar -> strict dark text everywhere */
     [data-testid="stSidebar"],
     [data-testid="stSidebar"] > div:first-child {{
-        background: {NAVY} !important;
+        background: #FFFFFF !important;
+        border-right: 1px solid #DCE5EF !important;
     }}
     [data-testid="stSidebar"] p,
     [data-testid="stSidebar"] span,
     [data-testid="stSidebar"] label,
     [data-testid="stSidebar"] div,
     [data-testid="stSidebar"] .stMarkdown {{
-        color: #E2ECF7 !important;
+        color: #0F172A !important;
     }}
     [data-testid="stSidebar"] input,
     [data-testid="stSidebar"] [data-baseweb="select"] > div,
     [data-testid="stSidebar"] [data-baseweb="select"] span {{
-        background: #FFFFFF !important;
+        background: #F8FAFC !important;
         color: #0F172A !important;
         border-color: #CBD5E1 !important;
     }}
     [data-testid="stSidebar"] [data-baseweb="radio"] label,
     [data-testid="stSidebar"] [data-baseweb="radio"] span {{
-        color: #F8FAFC !important;
+        color: #0F172A !important;
         background: transparent !important;
     }}
     [data-testid="stSidebar"] [data-testid="stAlert"] {{
-        background: #1B3654 !important;
-        color: #F8FAFC !important;
-        border: 1px solid #335C85 !important;
+        background: #F0FDFA !important;
+        color: #0F172A !important;
+        border: 1px solid #99F6E4 !important;
     }}
     [data-testid="stSidebar"] [data-testid="stAlert"] * {{
-        color: #F8FAFC !important;
+        color: #0F172A !important;
     }}
 
-    /* 3. Dark hero banner -> white text */
+    /* 3. Dark hero banner -> crisp white text */
     .hero {{
         padding: 1.5rem 1.8rem;
         border-radius: 20px;
@@ -154,11 +168,11 @@ st.markdown(
     }}
     [data-testid="stMetricDelta"],
     [data-testid="stMetricDelta"] * {{
-        color: #0F766E !important;
+        color: {TEAL} !important;
         font-weight: 600 !important;
     }}
 
-    /* 6. Tabs -> clear inactive (slate on light gray) & active (teal on white) */
+    /* 6. Tabs -> clear inactive & active states */
     .stTabs [data-baseweb="tab-list"] {{
         gap: 8px;
         border-bottom: 1px solid #CBD5E1;
@@ -284,14 +298,16 @@ def certificate_html(row: dict) -> str:
 def login_sidebar() -> dict | None:
     with st.sidebar:
         st.markdown(
-            "<div style='font-size:1.4rem;font-weight:800'>🎓 CAMPUSOS</div><p>Smart campus · paperless services</p>",
+            f"<div style='font-size:1.4rem;font-weight:800;color:{NAVY}'>🎓 CAMPUSOS</div>"
+            "<p style='color:#475569;margin-top:0'>Smart campus · paperless services</p>",
             unsafe_allow_html=True,
         )
         st.divider()
 
         if st.session_state.get("user"):
             user = st.session_state.user
-            st.success(f"Signed in as {user['full_name']} ({user['role']})")
+            st.success(f"Signed in as {user['full_name']}")
+            st.caption(f"Role: {user['role']} · Dept: {user['department']}")
             st.checkbox("Open public verification", key="public_verification_view")
             if st.button("Sign out", use_container_width=True):
                 st.session_state.pop("user", None)
@@ -302,7 +318,7 @@ def login_sidebar() -> dict | None:
         auth_mode = st.radio("Account access", ["Sign In", "Sign Up"], horizontal=True, key="auth_mode")
 
         if auth_mode == "Sign In":
-            st.caption("DEMO ACCESS OR REGISTERED ACCOUNT")
+            st.caption("DEMO OR REGISTERED ACCOUNT")
             role = st.selectbox("Portal role", ["Student", "Admin/Faculty"], key="role_select")
             username = st.text_input("Username", value="student" if role == "Student" else "faculty")
             password = st.text_input(
@@ -320,16 +336,24 @@ def login_sidebar() -> dict | None:
             st.info("Demo accounts: student / student123 · faculty / admin123")
         else:
             st.caption("CREATE A NEW ACCOUNT")
+            role = st.selectbox("Register as", ["Student", "Admin/Faculty"], key="signup_role")
+
             with st.form("signup_form", clear_on_submit=False):
                 full_name = st.text_input("Full name", placeholder="e.g., Bilal Ahmed")
-                username = st.text_input("Username", placeholder="e.g., bilal.cs")
+                username = st.text_input("Username", placeholder="e.g., bilal.math")
                 email = st.text_input("University email", placeholder="bilal@student.comsats.edu.pk")
                 password = st.text_input("Password (min 6 chars)", type="password")
-                role = st.selectbox("Role", ["Student", "Admin/Faculty"], key="signup_role")
-                department = st.text_input("Department", value="Computer Science")
-                cgpa = st.number_input("CGPA (Students)", min_value=0.0, max_value=4.0, value=3.50, step=0.01)
-                attendance_pct = st.number_input("Attendance % (Students)", min_value=0.0, max_value=100.0, value=85.0, step=0.5)
-                dues_status = st.selectbox("Dues status (Students)", ["Clear", "Outstanding"])
+                department = st.selectbox("Department", DEPARTMENTS)
+
+                if role == "Student":
+                    cgpa = st.number_input("CGPA", min_value=0.0, max_value=4.0, value=3.50, step=0.01)
+                    attendance_pct = st.number_input("Attendance %", min_value=0.0, max_value=100.0, value=85.0, step=0.5)
+                    dues_status = st.selectbox("Dues status", ["Clear", "Outstanding"])
+                else:
+                    cgpa = None
+                    attendance_pct = None
+                    dues_status = "Clear"
+
                 created = st.form_submit_button("Create account", use_container_width=True, type="primary")
 
             if created:
@@ -341,8 +365,8 @@ def login_sidebar() -> dict | None:
                         role=role,
                         department=department,
                         email=email,
-                        cgpa=cgpa if role == "Student" else None,
-                        attendance_pct=attendance_pct if role == "Student" else None,
+                        cgpa=cgpa,
+                        attendance_pct=attendance_pct,
                         dues_status=dues_status,
                     )
                     st.session_state.user = user
@@ -366,7 +390,9 @@ def render_student(user: dict) -> None:
     pending = sum(item["status"] == "Pending" for item in requests)
     approved = sum(item["status"] == "Approved" for item in requests)
     st.markdown(
-        f"<div class='hero'><div class='eyebrow'>Student workspace</div><h1>Welcome back, {html.escape(user['full_name'].split()[0])}</h1><p>Your campus services, applications, and bookings in one place.</p></div>",
+        f"<div class='hero'><div class='eyebrow'>Student workspace · {html.escape(user['department'])}</div>"
+        f"<h1>Welcome back, {html.escape(user['full_name'].split()[0])}</h1>"
+        "<p>Your campus services, applications, and bookings in one place.</p></div>",
         unsafe_allow_html=True,
     )
     k1, k2, k3 = st.columns(3)
@@ -518,24 +544,53 @@ def render_student(user: dict) -> None:
                 )
 
 
-def render_admin() -> None:
+def render_admin(user: dict) -> None:
+    dept = user["department"]
     st.markdown(
-        "<div class='hero'><div class='eyebrow'>Operations overview</div><h1>Campus command center</h1><p>Review requests, monitor shared spaces, and keep services moving.</p></div>",
+        f"<div class='hero'><div class='eyebrow'>Faculty workspace · {html.escape(dept)}</div>"
+        "<h1>Department command center</h1>"
+        "<p>Review your department's student requests, track student records, and monitor shared campus spaces.</p></div>",
         unsafe_allow_html=True,
     )
-    requests = fetch_all(
-        "SELECT d.*, u.full_name, u.username, u.department, u.cgpa, u.attendance_pct, u.dues_status "
-        "FROM document_requests d JOIN users u ON u.id = d.user_id "
-        "ORDER BY CASE d.status WHEN 'Pending' THEN 0 ELSE 1 END, d.requested_at DESC"
+
+    scope = st.radio(
+        "View scope",
+        [f"My Department ({dept})", "All Departments (Campus-Wide)"],
+        horizontal=True,
+        key="admin_scope",
     )
+    dept_only = scope.startswith("My Department")
+
+    if dept_only:
+        requests = fetch_all(
+            "SELECT d.*, u.full_name, u.username, u.department, u.cgpa, u.attendance_pct, u.dues_status "
+            "FROM document_requests d JOIN users u ON u.id = d.user_id "
+            "WHERE LOWER(u.department) = LOWER(?) "
+            "ORDER BY CASE d.status WHEN 'Pending' THEN 0 ELSE 1 END, d.requested_at DESC",
+            (dept,),
+        )
+        students = fetch_all(
+            "SELECT full_name, username, department, email, cgpa, attendance_pct, dues_status "
+            "FROM users WHERE role = 'Student' AND LOWER(department) = LOWER(?) "
+            "ORDER BY full_name",
+            (dept,),
+        )
+    else:
+        requests = fetch_all(
+            "SELECT d.*, u.full_name, u.username, u.department, u.cgpa, u.attendance_pct, u.dues_status "
+            "FROM document_requests d JOIN users u ON u.id = d.user_id "
+            "ORDER BY CASE d.status WHEN 'Pending' THEN 0 ELSE 1 END, d.requested_at DESC"
+        )
+        students = fetch_all(
+            "SELECT full_name, username, department, email, cgpa, attendance_pct, dues_status "
+            "FROM users WHERE role = 'Student' ORDER BY department, full_name"
+        )
+
     bookings = fetch_all(
-        "SELECT b.*, u.full_name FROM resource_bookings b "
+        "SELECT b.*, u.full_name, u.department FROM resource_bookings b "
         "JOIN users u ON u.id = b.user_id WHERE b.status = 'Confirmed'"
     )
-    students = fetch_all(
-        "SELECT id, full_name, username, department, cgpa, attendance_pct, dues_status "
-        "FROM users WHERE role = 'Student'"
-    )
+
     pending = [r for r in requests if r["status"] == "Pending"]
     completed = [r for r in requests if r["status"] in {"Approved", "Rejected"}]
     turnaround = 0.0
@@ -552,21 +607,24 @@ def render_admin() -> None:
     today = date.today().isoformat()
     booked_today = len({b["resource_name"] for b in bookings if b["booking_date"] == today})
     utilization = booked_today / 4 * 100
+
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Pending requests", len(pending))
     m2.metric("Room utilization · today", f"{utilization:.0f}%", f"{booked_today}/4 spaces")
     m3.metric(
         "Avg. turnaround",
         f"{turnaround:.1f} hrs",
-        help="Mean elapsed hours for requests reviewed in this database.",
+        help="Mean elapsed hours for reviewed requests in the selected scope.",
     )
-    m4.metric("Student records", len(students))
+    m4.metric("Linked students", len(students))
 
-    analytics_tab, queue_tab, bookings_tab = st.tabs(["◫ Analytics", "▤ Review queue", "⌖ Bookings"])
+    analytics_tab, queue_tab, students_tab, bookings_tab = st.tabs(
+        ["◫ Analytics", "▤ Review queue", "🎓 Students directory", "⌖ Bookings"]
+    )
     with analytics_tab:
         left, right = st.columns(2)
         with left:
-            st.markdown("#### Booking activity by space")
+            st.markdown("#### Booking activity by space (Campus-Wide)")
             if bookings:
                 bdf = pd.DataFrame(bookings)
                 counts = (
@@ -637,7 +695,7 @@ def render_admin() -> None:
     with queue_tab:
         st.markdown("#### Pending applications")
         if not pending:
-            st.success("Queue clear. No pending requests.")
+            st.success("Queue clear. No pending requests in this view.")
         for row in pending:
             with st.container(border=True):
                 top_left, top_right = st.columns([4, 1])
@@ -683,14 +741,26 @@ def render_admin() -> None:
                     except (ValueError, PermissionError) as exc:
                         st.error(str(exc))
 
+    with students_tab:
+        st.markdown("#### Linked student records")
+        if students:
+            sdf = pd.DataFrame(students)
+            st.dataframe(
+                sdf[["full_name", "username", "department", "email", "cgpa", "attendance_pct", "dues_status"]],
+                hide_index=True,
+                use_container_width=True,
+            )
+        else:
+            st.info("No students are registered in this department yet.")
+
     with bookings_tab:
-        st.markdown("#### Confirmed room reservations")
+        st.markdown("#### Confirmed room reservations (Campus-Wide)")
         if bookings:
             bdf = pd.DataFrame(bookings)
             st.dataframe(
-                bdf[["booking_date", "time_slot", "resource_name", "resource_type", "full_name", "purpose"]].sort_values(
-                    ["booking_date", "time_slot"]
-                ),
+                bdf[
+                    ["booking_date", "time_slot", "resource_name", "resource_type", "full_name", "department", "purpose"]
+                ].sort_values(["booking_date", "time_slot"]),
                 hide_index=True,
                 use_container_width=True,
             )
@@ -737,7 +807,7 @@ if st.session_state.get("public_verification_view"):
 elif user and user["role"] == "Student":
     render_student(user)
 elif user and user["role"] == "Admin/Faculty":
-    render_admin()
+    render_admin(user)
 else:
     st.markdown(
         "<div class='hero'><div class='eyebrow'>AI-powered smart campus</div><h1>University services, made simple.</h1><p>Paperless requests · instant room booking · policy answers · verifiable digital certificates</p></div>",
@@ -763,6 +833,6 @@ else:
     with about_tab:
         st.markdown("### A connected campus experience")
         st.write(
-            "CAMPUSOS brings student services, shared room scheduling, administrative review, and policy information together in a lightweight web app."
+            "CAMPUSOS brings student services, shared room scheduling, department-scoped administrative review, and policy information together in a lightweight web app."
         )
         st.caption(f"AI assistant: {ai_engine.ai_mode()} · Sample policy knowledge base · SQLite local database")

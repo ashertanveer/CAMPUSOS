@@ -89,8 +89,6 @@ def init_db() -> None:
             """
         )
 
-        # Upgrade databases created by the earlier MVP schema, whose CHECK
-        # constraint did not yet include Fee Installment and Event NOC.
         schema_row = con.execute(
             "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'document_requests'"
         ).fetchone()
@@ -122,8 +120,6 @@ def init_db() -> None:
             )
             con.execute("PRAGMA foreign_keys = ON")
 
-        # These demo accounts are for the competition evaluator. Change these
-        # credentials before using the app with real university data.
         con.executemany(
             """INSERT OR IGNORE INTO users
                (username, password, full_name, role, department, email, cgpa, attendance_pct, dues_status)
