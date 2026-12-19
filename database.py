@@ -168,14 +168,86 @@ def _new_hash() -> str:
 
 def get_user(username: str, password: str, role: str | None = None) -> dict | None:
     """Return a matching user record, or None when credentials do not match."""
-    query = "SELECT * FROM users WHERE username = ? AND password = ?"
-    params: tuple = (username, password)
+    query = "SELECT * FROM users WHERE LOWER(username) = LOWER(?) AND password = ?"
+    params: tuple = (username.strip(), password)
     if role:
         query += " AND role = ?"
         params += (role,)
     with get_connection() as con:
         row = con.execute(query, params).fetchone()
         return dict(row) if row else None
+
+
+def create_user(
+    username: str,
+    password: str,
+    full_name: str,
+    role: str,
+    department: str,
+    email: str,
+    cgpa: float | None = None,
+    attendance_pct: float | None = None,
+    dues_status: str = "Clear",
+) -> dict:
+    """Register a new Student or Admin/Faculty account and return the created user."""
+    clean_username = username.strip().lower()
+    clean_name = " ".join(full_name.split()).strip()
+    clean_dept = " ".join(department.split()).strip()
+    clean_email = email.strip().lower()
+
+    if not clean_username or len(clean_username) < 3:
+        raise ValueError("Username must be at least 3 characters.")
+    if len(password) < 6:
+        raise ValueError("Password must be at least 6 characters.")
+    if not clean_name:
+        raise ValueError("Full name is required.")
+    if role not in {"Student", "Admin/Faculty"}:
+        raise ValueError("Invalid role selected.")
+    if not clean_dept:
+        raise ValueError("Department is required.")
+    if "@" not in clean_email or "." not in clean_email.split("@")[-1]:
+        raise ValueError("Please enter a valid email address.")
+    if dues_status not in {"Clear", "Outstanding"}:
+        raise ValueError("Invalid dues status.")
+
+    if role == "Student":
+        if cgpa is None or not (0.0 <= cgpa <= 4.0):
+            raise ValueError("CGPA must be between 0.00 and 4.00.")
+        if attendance_pct is None or not (0.0 <= attendance_pct <= 100.0):
+            raise ValueError("Attendance must be between 0 and 100.")
+    else:
+        cgpa = None
+        attendance_pct = None
+        dues_status = "Clear"
+
+    with get_connection() as con:
+        try:
+            cursor = con.execute(
+                """INSERT INTO users
+                   (username, password, full_name, role, department, email, cgpa, attendance_pct, dues_status)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    clean_username,
+                    password,
+                    clean_name,
+                    role,
+                    clean_dept,
+                    clean_email,
+                    cgpa,
+                    attendance_pct,
+                    dues_status,
+                ),
+            )
+        except sqlite3.IntegrityError as exc:
+            msg = str(exc).lower()
+            if "username" in msg:
+                raise ValueError("That username is already taken.") from exc
+            if "email" in msg:
+                raise ValueError("That email address is already registered.") from exc
+            raise ValueError("An account with those details already exists.") from exc
+
+        row = con.execute("SELECT * FROM users WHERE id = ?", (cursor.lastrowid,)).fetchone()
+        return dict(row)
 
 
 def calculate_eligibility(cgpa: float | None, attendance_pct: float | None, dues_status: str) -> float:

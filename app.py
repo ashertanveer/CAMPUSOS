@@ -24,119 +24,218 @@ db.init_db()
 
 NAVY = "#0F233A"
 BLUE = "#2563EB"
-MINT = "#0F766E"
+TEAL = "#0F766E"
 
 st.markdown(
     f"""
     <style>
     @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap');
-    :root {{ --ink:{NAVY}; --blue:{BLUE}; --mint:{MINT}; }}
-    html, body, [class*="css"] {{ font-family:'DM Sans',sans-serif; }}
 
-    /* Light canvas & crisp dark default text */
-    .stApp, [data-testid="stAppViewContainer"] {{
-        background: linear-gradient(135deg, #F4F7FA 0%, #EEF3F8 100%) !important;
+    html, body, [class*="css"] {{
+        font-family: 'DM Sans', sans-serif;
+    }}
+
+    /* 1. Light canvas -> dark ink everywhere in main area */
+    .stApp,
+    [data-testid="stAppViewContainer"],
+    [data-testid="stMain"] {{
+        background: #F4F7FA !important;
         color: #0F172A !important;
     }}
-    [data-testid="stHeader"] {{ background: transparent !important; }}
-
-    /* Sidebar: dark navy surface, crisp light text, clean white inputs */
-    [data-testid="stSidebar"] {{ background: #0F233A !important; }}
-    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
-    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] div,
-    [data-testid="stSidebar"] label,
-    [data-testid="stSidebar"] .stCaption {{ color: #E2ECF7 !important; }}
-    [data-testid="stSidebar"] input,
-    [data-testid="stSidebar"] [data-baseweb="select"] > div {{
-        background: #FFFFFF !important;
-        color: #0F172A !important;
-        border-radius: 8px !important;
+    [data-testid="stHeader"] {{
+        background: #F4F7FA !important;
     }}
-    [data-testid="stSidebar"] button[kind="primary"] {{
-        background-color: #0F766E !important;
-        border-color: #0F766E !important;
-        color: #FFFFFF !important;
-    }}
-
-    /* Hero banner */
-    .hero {{
-        padding: 1.5rem 1.8rem;
-        border-radius: 22px;
-        color: #FFFFFF;
-        background: linear-gradient(115deg, #0F233A, #1B4965 65%, #0F766E);
-        margin-bottom: 1.2rem;
-        box-shadow: 0 12px 30px rgba(15, 35, 58, 0.16);
-    }}
-    .hero h1 {{ color: #FFFFFF !important; font-family: Manrope, sans-serif; font-size: 2rem; margin: 0; }}
-    .hero p {{ color: #DCEEF8 !important; margin: .35rem 0 0; }}
-    .eyebrow {{ color: #5EEAD4; text-transform: uppercase; letter-spacing: .14em; font-weight: 700; font-size: .72rem; }}
-
-    /* Cards & muted text */
-    .card {{
-        background: #FFFFFF;
-        color: #0F172A;
-        border: 1px solid #DCE5EF;
-        border-radius: 16px;
-        padding: 1rem 1.1rem;
-        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
-    }}
-    .card h3 {{ color: #0F172A !important; margin-top: 0; }}
-    .small-muted {{ color: #475569 !important; font-size: .88rem; }}
-
-    /* Status badges */
-    .badge {{ display: inline-block; border-radius: 999px; padding: .23rem .65rem; font-size: .76rem; font-weight: 700; }}
-    .badge-approved {{ background: #D1FAE5; color: #065F46; }}
-    .badge-pending {{ background: #FEF3C7; color: #92400E; }}
-    .badge-rejected {{ background: #FEE2E2; color: #991B1B; }}
-    .badge-confirmed {{ background: #DBEAFE; color: #1E40AF; }}
-
-    /* Metric cards: force dark navy values and slate labels */
-    div[data-testid="stMetric"], [data-testid="stMetric"] {{
-        background: #FFFFFF !important;
-        padding: 1rem 1.2rem !important;
-        border-radius: 16px !important;
-        border: 1px solid #DCE5EF !important;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
-    }}
-    [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] p, [data-testid="stMetricLabel"] div {{
-        color: #475569 !important;
-        font-weight: 600 !important;
-    }}
-    [data-testid="stMetricValue"], [data-testid="stMetricValue"] div {{
-        color: #0F172A !important;
-        font-weight: 700 !important;
-    }}
-
-    /* Tabs: crisp readable inactive + active states */
-    .stTabs [data-baseweb="tab-list"] {{ gap: 8px; }}
-    .stTabs [data-baseweb="tab"], .stTabs [data-baseweb="tab"] p {{
-        background: #E2E8F0 !important;
-        color: #1E293B !important;
-        font-weight: 600 !important;
-        border-radius: 10px 10px 0 0;
-        padding: .55rem 1rem;
-    }}
-    .stTabs [aria-selected="true"], .stTabs [aria-selected="true"] p {{
-        background: #FFFFFF !important;
-        color: #0F766E !important;
-        font-weight: 700 !important;
-    }}
-
-    /* Main area headings, labels & buttons */
+    [data-testid="stMain"] p,
+    [data-testid="stMain"] span,
+    [data-testid="stMain"] label,
+    [data-testid="stMain"] div,
     [data-testid="stMain"] h1,
     [data-testid="stMain"] h2,
     [data-testid="stMain"] h3,
-    [data-testid="stMain"] h4,
-    [data-testid="stMain"] label,
-    [data-testid="stMain"] p {{
-        color: #0F172A !important;
+    [data-testid="stMain"] h4 {{
+        color: #0F172A;
     }}
-    div.stButton > button {{ border-radius: 10px; font-weight: 600; }}
-    [data-testid="stMain"] button[kind="primary"] {{
-        background-color: #0F766E !important;
-        border-color: #0F766E !important;
+
+    /* 2. Dark sidebar -> crisp light ink; light inputs inside sidebar -> dark ink */
+    [data-testid="stSidebar"],
+    [data-testid="stSidebar"] > div:first-child {{
+        background: {NAVY} !important;
+    }}
+    [data-testid="stSidebar"] p,
+    [data-testid="stSidebar"] span,
+    [data-testid="stSidebar"] label,
+    [data-testid="stSidebar"] div,
+    [data-testid="stSidebar"] .stMarkdown {{
+        color: #E2ECF7 !important;
+    }}
+    [data-testid="stSidebar"] input,
+    [data-testid="stSidebar"] [data-baseweb="select"] > div,
+    [data-testid="stSidebar"] [data-baseweb="select"] span {{
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        border-color: #CBD5E1 !important;
+    }}
+    [data-testid="stSidebar"] [data-baseweb="radio"] label,
+    [data-testid="stSidebar"] [data-baseweb="radio"] span {{
+        color: #F8FAFC !important;
+        background: transparent !important;
+    }}
+    [data-testid="stSidebar"] [data-testid="stAlert"] {{
+        background: #1B3654 !important;
+        color: #F8FAFC !important;
+        border: 1px solid #335C85 !important;
+    }}
+    [data-testid="stSidebar"] [data-testid="stAlert"] * {{
+        color: #F8FAFC !important;
+    }}
+
+    /* 3. Dark hero banner -> white text */
+    .hero {{
+        padding: 1.5rem 1.8rem;
+        border-radius: 20px;
+        background: linear-gradient(115deg, {NAVY} 0%, #1B4965 65%, {TEAL} 100%);
+        margin-bottom: 1.15rem;
+        box-shadow: 0 10px 28px rgba(15, 35, 58, 0.16);
+    }}
+    .hero, .hero * {{
         color: #FFFFFF !important;
     }}
+    .hero .eyebrow {{
+        color: #5EEAD4 !important;
+        text-transform: uppercase;
+        letter-spacing: .14em;
+        font-weight: 700;
+        font-size: .72rem;
+    }}
+    .hero h1 {{
+        font-family: 'Manrope', sans-serif;
+        font-size: 2rem;
+        margin: .15rem 0 0;
+    }}
+    .hero p {{
+        color: #E2F1F8 !important;
+        margin: .4rem 0 0;
+    }}
+
+    /* 4. White cards & bordered containers -> dark text */
+    .card,
+    [data-testid="stVerticalBlockBorderWrapper"] > div {{
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        border: 1px solid #DCE5EF !important;
+        border-radius: 16px !important;
+    }}
+    .card h3 {{
+        color: #0F172A !important;
+        margin-top: 0;
+    }}
+    .small-muted {{
+        color: #475569 !important;
+        font-size: .9rem;
+    }}
+
+    /* 5. Metric cards -> strict white background, dark text */
+    [data-testid="stMetric"] {{
+        background: #FFFFFF !important;
+        border: 1px solid #DCE5EF !important;
+        border-radius: 16px !important;
+        padding: 1rem 1.15rem !important;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
+    }}
+    [data-testid="stMetricLabel"],
+    [data-testid="stMetricLabel"] * {{
+        color: #475569 !important;
+        font-weight: 600 !important;
+    }}
+    [data-testid="stMetricValue"],
+    [data-testid="stMetricValue"] * {{
+        color: #0F172A !important;
+        font-weight: 700 !important;
+    }}
+    [data-testid="stMetricDelta"],
+    [data-testid="stMetricDelta"] * {{
+        color: #0F766E !important;
+        font-weight: 600 !important;
+    }}
+
+    /* 6. Tabs -> clear inactive (slate on light gray) & active (teal on white) */
+    .stTabs [data-baseweb="tab-list"] {{
+        gap: 8px;
+        border-bottom: 1px solid #CBD5E1;
+    }}
+    .stTabs [data-baseweb="tab"] {{
+        background: #E2E8F0 !important;
+        border-radius: 10px 10px 0 0 !important;
+        padding: .55rem 1rem !important;
+    }}
+    .stTabs [data-baseweb="tab"] p,
+    .stTabs [data-baseweb="tab"] span {{
+        color: #1E293B !important;
+        font-weight: 600 !important;
+    }}
+    .stTabs [aria-selected="true"] {{
+        background: #FFFFFF !important;
+        border: 1px solid #CBD5E1 !important;
+        border-bottom: none !important;
+    }}
+    .stTabs [aria-selected="true"] p,
+    .stTabs [aria-selected="true"] span {{
+        color: {TEAL} !important;
+        font-weight: 700 !important;
+    }}
+
+    /* 7. Inputs, textareas & alerts in main area */
+    [data-testid="stMain"] input,
+    [data-testid="stMain"] textarea,
+    [data-testid="stMain"] [data-baseweb="select"] > div {{
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        border-color: #CBD5E1 !important;
+    }}
+    [data-testid="stMain"] [data-testid="stAlert"] {{
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        border: 1px solid #CBD5E1 !important;
+        border-left: 5px solid {TEAL} !important;
+    }}
+    [data-testid="stMain"] [data-testid="stAlert"] * {{
+        color: #0F172A !important;
+    }}
+
+    /* 8. Buttons -> high-contrast solid fills */
+    .stButton > button,
+    .stFormSubmitButton > button,
+    .stDownloadButton > button {{
+        border-radius: 10px !important;
+        font-weight: 600 !important;
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        border: 1px solid #CBD5E1 !important;
+    }}
+    .stButton > button[kind="primary"],
+    .stFormSubmitButton > button[kind="primary"] {{
+        background: {TEAL} !important;
+        color: #FFFFFF !important;
+        border: 1px solid {TEAL} !important;
+    }}
+    .stButton > button[kind="primary"] *,
+    .stFormSubmitButton > button[kind="primary"] * {{
+        color: #FFFFFF !important;
+    }}
+
+    /* 9. Status badges */
+    .badge {{
+        display: inline-block;
+        border-radius: 999px;
+        padding: .24rem .68rem;
+        font-size: .76rem;
+        font-weight: 700;
+    }}
+    .badge-approved {{ background: #D1FAE5; color: #065F46 !important; }}
+    .badge-pending {{ background: #FEF3C7; color: #92400E !important; }}
+    .badge-rejected {{ background: #FEE2E2; color: #991B1B !important; }}
+    .badge-confirmed {{ background: #DBEAFE; color: #1E40AF !important; }}
+
     footer {{ visibility: hidden; }}
     </style>
     """,
@@ -189,31 +288,69 @@ def login_sidebar() -> dict | None:
             unsafe_allow_html=True,
         )
         st.divider()
-        st.caption("DEMO ACCESS")
-        role = st.selectbox("Portal role", ["Student", "Admin/Faculty"], key="role_select")
-        username = st.text_input("Username", value="student" if role == "Student" else "faculty")
-        password = st.text_input(
-            "Password",
-            value="student123" if role == "Student" else "admin123",
-            type="password",
-        )
-        if st.button("Sign in", use_container_width=True, type="primary"):
-            user = db.get_user(username.strip(), password, role)
-            if user:
-                st.session_state.user = user
-                st.rerun()
-            else:
-                st.error("Those demo credentials do not match this portal.")
+
         if st.session_state.get("user"):
             user = st.session_state.user
-            st.success(f"Signed in as {user['full_name']}")
+            st.success(f"Signed in as {user['full_name']} ({user['role']})")
             st.checkbox("Open public verification", key="public_verification_view")
             if st.button("Sign out", use_container_width=True):
-                del st.session_state.user
+                st.session_state.pop("user", None)
+                st.session_state.pop("public_verification_view", None)
                 st.rerun()
+            return user
+
+        auth_mode = st.radio("Account access", ["Sign In", "Sign Up"], horizontal=True, key="auth_mode")
+
+        if auth_mode == "Sign In":
+            st.caption("DEMO ACCESS OR REGISTERED ACCOUNT")
+            role = st.selectbox("Portal role", ["Student", "Admin/Faculty"], key="role_select")
+            username = st.text_input("Username", value="student" if role == "Student" else "faculty")
+            password = st.text_input(
+                "Password",
+                value="student123" if role == "Student" else "admin123",
+                type="password",
+            )
+            if st.button("Sign in", use_container_width=True, type="primary"):
+                user = db.get_user(username.strip(), password, role)
+                if user:
+                    st.session_state.user = user
+                    st.rerun()
+                else:
+                    st.error("Those credentials do not match this portal.")
+            st.info("Demo accounts: student / student123 · faculty / admin123")
         else:
-            st.info("Choose a role and use the prefilled demo credentials.")
-            st.caption("Student: student / student123\n\nFaculty: faculty / admin123")
+            st.caption("CREATE A NEW ACCOUNT")
+            with st.form("signup_form", clear_on_submit=False):
+                full_name = st.text_input("Full name", placeholder="e.g., Bilal Ahmed")
+                username = st.text_input("Username", placeholder="e.g., bilal.cs")
+                email = st.text_input("University email", placeholder="bilal@student.comsats.edu.pk")
+                password = st.text_input("Password (min 6 chars)", type="password")
+                role = st.selectbox("Role", ["Student", "Admin/Faculty"], key="signup_role")
+                department = st.text_input("Department", value="Computer Science")
+                cgpa = st.number_input("CGPA (Students)", min_value=0.0, max_value=4.0, value=3.50, step=0.01)
+                attendance_pct = st.number_input("Attendance % (Students)", min_value=0.0, max_value=100.0, value=85.0, step=0.5)
+                dues_status = st.selectbox("Dues status (Students)", ["Clear", "Outstanding"])
+                created = st.form_submit_button("Create account", use_container_width=True, type="primary")
+
+            if created:
+                try:
+                    user = db.create_user(
+                        username=username,
+                        password=password,
+                        full_name=full_name,
+                        role=role,
+                        department=department,
+                        email=email,
+                        cgpa=cgpa if role == "Student" else None,
+                        attendance_pct=attendance_pct if role == "Student" else None,
+                        dues_status=dues_status,
+                    )
+                    st.session_state.user = user
+                    st.success("Account created. Signing you in…")
+                    st.rerun()
+                except ValueError as exc:
+                    st.error(str(exc))
+
     return st.session_state.get("user")
 
 
@@ -442,7 +579,7 @@ def render_admin() -> None:
                     x="resource_name",
                     y="Bookings",
                     color="resource_type",
-                    color_discrete_sequence=[BLUE, MINT, "#7c61d4"],
+                    color_discrete_sequence=[BLUE, TEAL, "#7c61d4"],
                     template="plotly_white",
                 )
                 fig.update_layout(
@@ -462,7 +599,7 @@ def render_admin() -> None:
                     tdf,
                     x="Hours to review",
                     nbins=8,
-                    color_discrete_sequence=[MINT],
+                    color_discrete_sequence=[TEAL],
                     template="plotly_white",
                 )
                 fig2.update_layout(
@@ -487,7 +624,7 @@ def render_admin() -> None:
                 y="Requests",
                 color="status",
                 barmode="stack",
-                color_discrete_map={"Pending": "#f2ad38", "Approved": MINT, "Rejected": "#d75c68"},
+                color_discrete_map={"Pending": "#f2ad38", "Approved": TEAL, "Rejected": "#d75c68"},
                 template="plotly_white",
             )
             fig3.update_layout(
